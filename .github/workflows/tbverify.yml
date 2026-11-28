@@ -2,42 +2,71 @@ name: VI Club TalkBack verification
 on:
   workflow_dispatch:
   push:
+    branches: [main]
   schedule:
     - cron: '*/10 * * * *'
+permissions:
+  contents: write
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm || true
       - name: Start preview server
         run: nohup python3 -m http.server 8000 --directory preview > http.log 2>&1 &
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 36
-          profile: pixel_6
-          target: google_apis_playstore
-          arch: x86_64
-          force-avd-creation: true
-          emulator-options: -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 2048 -cores 4
-          disable-animations: false
-          script: |
-            curl -s http://127.0.0.1:8000/version.json
-            adb install -r apks/viclub-12.32-wrap.apk
-            adb install -r apks/tbtest.apk
-            adb shell settings put secure enabled_accessibility_services com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
-            adb shell settings put secure accessibility_enabled 1
-            for pass in 1 2; do
-              echo "=== PASS $pass ==="
-              adb logcat -c
-              adb shell am instrument -w -r com.viclub.tbtest/androidx.test.runner.AndroidJUnitRunner || true
-              adb logcat -d -s TBRESULT:I > "tbresult-pass$pass.txt" || true
-              cat "tbresult-pass$pass.txt"
-            done
-      - uses: actions/upload-artifact@v4
-        with:
-          name: tbresults
-          path: tbresult-pass*.txt
+      - name: Install emulator and system image
+        run: |
+          set -x
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "emulator" "platforms;android-36" "system-images;android-36;google_apis_playstore;x86_64"
+      - name: Create and boot AVD
+        run: |
+          set -x
+          export ANDROID_AVD_HOME=$HOME/.android/avd
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | $ANDROID_HOME/cmdline-tools/latest/bin/avdmanager create avd -n tb -k "system-images;android-36;google_apis_playstore;x86_64" -d pixel_6 --force
+          nohup $ANDROID_HOME/emulator/emulator -avd tb -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4 > emulator.log 2>&1 &
+          for i in $(seq 1 240); do
+            bc=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            if [ "$bc" = "1" ]; then echo BOOTED after $((i*5))s; break; fi
+            sleep 5
+          done
+          adb shell getprop sys.boot_completed
+          tail -20 emulator.log || true
+      - name: Run TalkBack verification (two passes)
+        run: |
+          set -x
+          curl -s http://127.0.0.1:8000/version.json
+          adb install -r apks/viclub-12.32-wrap.apk
+          adb install -r apks/tbtest.apk
+          adb shell settings put secure enabled_accessibility_services com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
+          adb shell settings put secure accessibility_enabled 1
+          sleep 10
+          for pass in 1 2; do
+            echo "=== PASS $pass ===" | tee -a tbresults.txt
+            adb logcat -c
+            adb shell am instrument -w -r com.viclub.tbtest/androidx.test.runner.AndroidJUnitRunner 2>&1 | tee -a tbresults.txt || true
+            adb logcat -d -s TBRESULT:I | tee -a tbresults.txt || true
+          done
+      - name: Publish logs to logs branch
+        if: always()
+        run: |
+          set -x
+          mkdir -p publogs
+          cp -f tbresults.txt emulator.log http.log publogs/ 2>/dev/null || true
+          adb logcat -d > publogs/logcat-full.txt 2>/dev/null || true
+          git config user.email ci@viclub.local
+          git config user.name 'VI Club CI'
+          git fetch origin logs || true
+          git checkout -B logs
+          mkdir -p runs/$(date -u +%Y%m%d-%H%M%S)
+          cp publogs/* runs/$(date -u +%Y%m%d-%H%M%S)/ 2>/dev/null || true
+          git add -A
+          git commit -m "run logs $(date -u +%Y%m%d-%H%M%S)" || echo nothing-to-commit
+          git push -f https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git logs || true
