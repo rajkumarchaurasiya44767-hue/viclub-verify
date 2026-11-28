@@ -4,8 +4,6 @@ workflows:
     max_build_duration: 60
     instance_type: mac_mini_m2
     environment:
-      groups:
-        - nothing
       vars:
         API_LEVEL: "31"
         TARGET: "google_apis"
