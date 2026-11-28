@@ -1,5 +1,9 @@
 name: VI Club TalkBack verification
-on: [workflow_dispatch]
+on:
+  workflow_dispatch:
+  push:
+  schedule:
+    - cron: '*/10 * * * *'
 jobs:
   verify:
     runs-on: ubuntu-latest
