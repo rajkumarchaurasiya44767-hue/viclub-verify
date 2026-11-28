@@ -2,21 +2,20 @@ workflows:
   talkback-verify:
     name: VI Club TalkBack verification
     max_build_duration: 60
-    instance_type: linux_x2
+    instance_type: mac_mini_m2
     environment:
       groups:
         - nothing
       vars:
         API_LEVEL: "31"
         TARGET: "google_apis"
-        ABI: "x86_64"
+        ABI: "arm64-v8a"
       java: 17
     scripts:
       - name: Prepare SDK + AVD
         script: |
           set -e
           export ANDROID_HOME=$ANDROID_SDK_ROOT
-          echo "sdk.dir=$ANDROID_SDK_ROOT" > android local.properties || true
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platform-tools" "emulator" "system-images;android-$API_LEVEL;$TARGET;$ABI" "platforms;android-$API_LEVEL"
           echo "no" | avdmanager create avd -n tb -k "system-images;android-$API_LEVEL;$TARGET;$ABI" -d pixel_4 --force
