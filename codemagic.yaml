@@ -38,7 +38,7 @@ workflows:
           export ANDROID_HOME="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           mkdir -p build_artifacts
-          nohup emulator -avd tb -no-window -no-audio -no-snapshot -no-boot-anim -accel tcg -gpu swiftshader_indirect -verbose > build_artifacts/emulator.log 2>&1 &
+          nohup emulator -avd tb -no-window -no-audio -no-snapshot -no-boot-anim -accel off -gpu swiftshader_indirect -verbose > build_artifacts/emulator.log 2>&1 &
           EMPID=$!
           for i in $(seq 1 24); do
             adb devices | grep -q "emulator-" && break
