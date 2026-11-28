@@ -32,9 +32,17 @@ jobs:
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | $ANDROID_HOME/cmdline-tools/latest/bin/avdmanager create avd -n tb -k "system-images;android-36;google_apis_playstore;x86_64" -d pixel_6 --force
           nohup $ANDROID_HOME/emulator/emulator -avd tb -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4 > emulator.log 2>&1 &
-          for i in $(seq 1 240); do
+          adb kill-server; adb start-server
+          for i in $(seq 1 60); do
+            st=$(adb -s emulator-5554 get-state 2>/dev/null | tr -d '\r')
+            if [ "$st" = "device" ]; then echo ONLINE after $((i*5))s; break; fi
+            adb reconnect offline 2>/dev/null >/dev/null
+            sleep 5
+          done
+          for i in $(seq 1 180); do
             bc=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
             if [ "$bc" = "1" ]; then echo BOOTED after $((i*5))s; break; fi
+            adb reconnect offline 2>/dev/null >/dev/null
             sleep 5
           done
           adb shell getprop sys.boot_completed
