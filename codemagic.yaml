@@ -13,17 +13,21 @@ workflows:
       - name: Prepare SDK + AVD
         script: |
           set -e
-          export ANDROID_HOME=$ANDROID_SDK_ROOT
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "emulator" "system-images;android-$API_LEVEL;$TARGET;$ABI" "platforms;android-$API_LEVEL"
-          echo "no" | avdmanager create avd -n tb -k "system-images;android-$API_LEVEL;$TARGET;$ABI" -d pixel_4 --force
+          export ANDROID_HOME="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          SDKMAN="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          AVDMAN="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
+          yes | "$SDKMAN" --licenses > /dev/null || true
+          "$SDKMAN" "platform-tools" "emulator" "system-images;android-$API_LEVEL;$TARGET;$ABI" "platforms;android-$API_LEVEL"
+          echo "no" | "$AVDMAN" create avd -n tb -k "system-images;android-$API_LEVEL;$TARGET;$ABI" -d pixel_4 --force
           echo "hw.ramSize=2048" >> ~/.android/avd/tb.avd/config.ini
           echo "hw.keyboard=yes" >> ~/.android/avd/tb.avd/config.ini
       - name: Boot emulator
         script: |
-          export ANDROID_HOME=$ANDROID_SDK_ROOT
+          export ANDROID_HOME="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           mkdir -p build_artifacts
-          nohup $ANDROID_HOME/emulator/emulator -avd tb -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -accel on > build_artifacts/emulator.log 2>&1 &
+          nohup emulator -avd tb -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > build_artifacts/emulator.log 2>&1 &
           adb wait-for-device
           for i in $(seq 1 60); do
             bc=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
