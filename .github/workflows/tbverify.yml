@@ -27,26 +27,25 @@ jobs:
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "emulator" "platforms;android-36" "system-images;android-36;google_apis_playstore;x86_64"
       - name: Create and boot AVD
         run: |
+          exec > bootdiag.txt 2>&1
           set -x
           export ANDROID_AVD_HOME=$HOME/.android/avd
           mkdir -p "$ANDROID_AVD_HOME"
-          echo no | $ANDROID_HOME/cmdline-tools/latest/bin/avdmanager create avd -n tb -k "system-images;android-36;google_apis_playstore;x86_64" -d pixel_6 --force
+          adb kill-server || true
+          adb start-server || true
+          adb version
+          echo no | $ANDROID_HOME/cmdline-tools/latest/bin/avdmanager create avd -n tb -k "system-images;android-36;google_apis_playstore;x86_64" -d pixel_6 --force || exit 1
           nohup $ANDROID_HOME/emulator/emulator -avd tb -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4 > emulator.log 2>&1 &
-          sleep 20
-          for i in $(seq 1 60); do
-            st=$(adb -s emulator-5554 get-state 2>/dev/null | tr -d '\r')
-            if [ "$st" = "device" ]; then echo ONLINE after $((i*5))s; break; fi
-            if [ "$i" = "18" ]; then adb reconnect offline 2>/dev/null; adb kill-server; sleep 2; adb start-server; fi
+          BOOTED=0
+          for i in $(seq 1 200); do
+            bc=$(adb shell getprop sys.boot_completed 2>&1 | tr -d '\r')
+            if [ "$bc" = "1" ]; then echo "BOOTED after $((i*5))s"; BOOTED=1; break; fi
             sleep 5
           done
-          for i in $(seq 1 180); do
-            bc=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
-            if [ "$bc" = "1" ]; then echo BOOTED after $((i*5))s; break; fi
-            adb reconnect offline 2>/dev/null >/dev/null
-            sleep 5
-          done
+          adb devices
           adb shell getprop sys.boot_completed
-          tail -20 emulator.log || true
+          tail -30 emulator.log || true
+          [ "$BOOTED" = "1" ] || exit 1
       - name: Run TalkBack verification (two passes)
         run: |
           set -x
@@ -67,7 +66,7 @@ jobs:
         run: |
           set -x
           mkdir -p publogs
-          cp -f tbresults.txt emulator.log http.log publogs/ 2>/dev/null || true
+          cp -f tbresults.txt emulator.log http.log bootdiag.txt publogs/ 2>/dev/null || true
           adb logcat -d > publogs/logcat-full.txt 2>/dev/null || true
           git config user.email ci@viclub.local
           git config user.name 'VI Club CI'
