@@ -1,0 +1,60 @@
+workflows:
+  talkback-verify:
+    name: VI Club TalkBack verification
+    max_build_duration: 60
+    instance_type: linux_x2
+    environment:
+      groups:
+        - nothing
+      vars:
+        API_LEVEL: "31"
+        TARGET: "google_apis"
+        ABI: "x86_64"
+      java: 17
+    scripts:
+      - name: Prepare SDK + AVD
+        script: |
+          set -e
+          export ANDROID_HOME=$ANDROID_SDK_ROOT
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > android local.properties || true
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platform-tools" "emulator" "system-images;android-$API_LEVEL;$TARGET;$ABI" "platforms;android-$API_LEVEL"
+          echo "no" | avdmanager create avd -n tb -k "system-images;android-$API_LEVEL;$TARGET;$ABI" -d pixel_4 --force
+          echo "hw.ramSize=2048" >> ~/.android/avd/tb.avd/config.ini
+          echo "hw.keyboard=yes" >> ~/.android/avd/tb.avd/config.ini
+      - name: Boot emulator
+        script: |
+          export ANDROID_HOME=$ANDROID_SDK_ROOT
+          mkdir -p build_artifacts
+          nohup $ANDROID_HOME/emulator/emulator -avd tb -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -accel on > build_artifacts/emulator.log 2>&1 &
+          adb wait-for-device
+          for i in $(seq 1 60); do
+            bc=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            [ "$bc" = "1" ] && break
+            sleep 5
+          done
+          adb shell getprop sys.boot_completed
+      - name: Install APKs + TalkBack
+        script: |
+          set -e
+          adb install -r apks/talkback37.apk
+          adb install -r apks/viclub-12.32-wrap.apk
+          adb install -r apks/tbtest.apk
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+      - name: Run TalkBack verification (pass 1)
+        script: |
+          adb shell am instrument -w -r com.viclub.tbtest/androidx.test.runner.AndroidJUnitRunner 2>&1 | tee build_artifacts/instrument-pass1.log
+          adb logcat -d -s TBRESULT:I > build_artifacts/tbresult-pass1.log || true
+          grep -c "RIGHT-" build_artifacts/tbresult-pass1.log || true
+      - name: Run TalkBack verification (pass 2)
+        script: |
+          adb shell am instrument -w -r com.viclub.tbtest/androidx.test.runner.AndroidJUnitRunner 2>&1 | tee build_artifacts/instrument-pass2.log
+          adb logcat -d -s TBRESULT:I > build_artifacts/tbresult-pass2.log || true
+      - name: Summary
+        script: |
+          echo "== pass2 result =="
+          grep -E "STEP|FAIL|RIGHT-|LEFT-" build_artifacts/tbresult-pass2.log | head -80 || true
+    artifacts:
+      - build_artifacts/**/*
