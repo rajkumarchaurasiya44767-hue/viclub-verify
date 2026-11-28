@@ -27,6 +27,12 @@ workflows:
           if [ -f "$ANDROID_AVD_HOME/tb.avd/config.ini" ]; then
             printf 'hw.ramSize=2048\nhw.keyboard=yes\n' >> "$ANDROID_AVD_HOME/tb.avd/config.ini"
           fi
+      - name: Serve candidate preview
+        script: |
+          mkdir -p build_artifacts
+          nohup python3 -m http.server 8000 --directory preview > build_artifacts/http.log 2>&1 &
+          sleep 2
+          curl -s http://127.0.0.1:8000/version.json
       - name: Boot emulator
         script: |
           export ANDROID_HOME="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
