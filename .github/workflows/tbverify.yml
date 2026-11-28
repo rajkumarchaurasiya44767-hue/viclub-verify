@@ -59,6 +59,9 @@ jobs:
           adb install -r apks/viclub-12.32-wrap.apk 2>&1 | tee -a tbresults.txt
           adb install -r apks/tbtest.apk 2>&1 | tee -a tbresults.txt
           adb shell pm list packages | grep -E "viclub" | tee -a tbresults.txt
+          adb shell pm grant com.viclub.app android.permission.RECORD_AUDIO 2>&1 | tee -a tbresults.txt
+          adb shell pm grant com.viclub.app android.permission.ACCESS_FINE_LOCATION 2>&1 | tee -a tbresults.txt
+          adb shell pm grant com.viclub.app android.permission.ACCESS_COARSE_LOCATION 2>&1 | tee -a tbresults.txt
           adb shell settings put secure enabled_accessibility_services com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
           adb shell settings put secure accessibility_enabled 1
           sleep 10
