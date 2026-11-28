@@ -19,9 +19,14 @@ workflows:
           AVDMAN="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
           yes | "$SDKMAN" --licenses > /dev/null || true
           "$SDKMAN" "platform-tools" "emulator" "system-images;android-$API_LEVEL;$TARGET;$ABI" "platforms;android-$API_LEVEL"
-          echo "no" | "$AVDMAN" create avd -n tb -k "system-images;android-$API_LEVEL;$TARGET;$ABI" -d pixel_4 --force
-          echo "hw.ramSize=2048" >> ~/.android/avd/tb.avd/config.ini
-          echo "hw.keyboard=yes" >> ~/.android/avd/tb.avd/config.ini
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "no" | "$AVDMAN" create avd -n tb -k "system-images;android-$API_LEVEL;$TARGET;$ABI" --force
+          "$AVDMAN" list device | head -20 || true
+          ls "$ANDROID_AVD_HOME"
+          if [ -f "$ANDROID_AVD_HOME/tb.avd/config.ini" ]; then
+            printf 'hw.ramSize=2048\nhw.keyboard=yes\n' >> "$ANDROID_AVD_HOME/tb.avd/config.ini"
+          fi
       - name: Boot emulator
         script: |
           export ANDROID_HOME="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
