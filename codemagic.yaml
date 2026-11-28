@@ -38,14 +38,24 @@ workflows:
           export ANDROID_HOME="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           mkdir -p build_artifacts
-          nohup emulator -avd tb -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > build_artifacts/emulator.log 2>&1 &
-          adb wait-for-device
+          nohup emulator -avd tb -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -verbose > build_artifacts/emulator.log 2>&1 &
+          EMPID=$!
+          for i in $(seq 1 24); do
+            adb devices | grep -q "emulator-" && break
+            kill -0 $EMPID 2>/dev/null || { echo "EMULATOR PROCESS DIED"; break; }
+            sleep 5
+          done
+          echo "----- emulator.log (startup) -----"
+          tail -60 build_artifacts/emulator.log || true
+          adb devices
           for i in $(seq 1 60); do
             bc=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
             [ "$bc" = "1" ] && break
             sleep 5
           done
           adb shell getprop sys.boot_completed
+          echo "----- emulator.log (post-boot-wait) -----"
+          tail -30 build_artifacts/emulator.log || true
       - name: Install APKs + TalkBack
         script: |
           set -e
