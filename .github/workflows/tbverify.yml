@@ -3,8 +3,6 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-  schedule:
-    - cron: '*/10 * * * *'
 permissions:
   contents: write
 jobs:
@@ -25,6 +23,7 @@ jobs:
           set -x
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "emulator" "platforms;android-36" "system-images;android-36;google_apis_playstore;x86_64"
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
       - name: Create and boot AVD
         run: |
           exec > bootdiag.txt 2>&1
@@ -33,7 +32,7 @@ jobs:
           mkdir -p "$ANDROID_AVD_HOME"
           adb kill-server || true
           adb start-server || true
-          adb version
+          adb version || true
           echo no | $ANDROID_HOME/cmdline-tools/latest/bin/avdmanager create avd -n tb -k "system-images;android-36;google_apis_playstore;x86_64" -d pixel_6 --force || exit 1
           nohup $ANDROID_HOME/emulator/emulator -avd tb -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4 > emulator.log 2>&1 &
           BOOTED=0
@@ -44,12 +43,19 @@ jobs:
           done
           adb devices
           adb shell getprop sys.boot_completed
+          adb shell settings put global device_provisioned 1 || true
+          adb shell settings put secure user_setup_complete 1 || true
+          for i in $(seq 1 30); do
+            pm=$(adb shell cmd package list packages android 2>&1 | tr -d '\r')
+            if echo "$pm" | grep -q package:android; then echo "PM-READY after $((i*2))s"; break; fi
+            sleep 2
+          done
           tail -30 emulator.log || true
           [ "$BOOTED" = "1" ] || exit 1
       - name: Run TalkBack verification (two passes)
         run: |
           set -x
-          curl -s http://127.0.0.1:8000/version.json
+          curl -sf http://127.0.0.1:8000/version.json || { echo PREVIEW-SERVER-DOWN; exit 1; }
           adb install -r apks/viclub-12.32-wrap.apk
           adb install -r apks/tbtest.apk
           adb shell settings put secure enabled_accessibility_services com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
