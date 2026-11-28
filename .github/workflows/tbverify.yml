@@ -57,10 +57,26 @@ jobs:
           done
           tail -30 emulator.log || true
           [ "$BOOTED" = "1" ] || exit 1
+      - name: Start live screen mirror
+        run: |
+          mkdir -p $HOME/mirror && cd $HOME/mirror
+          git clone --depth 1 https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git .
+          git config user.email ci@viclub.local
+          git config user.name 'VI Club CI'
+          git checkout -B live
+          nohup bash -c 'while true; do
+            $ANDROID_HOME/platform-tools/adb exec-out screencap -p > screen.png 2>/dev/null
+            $ANDROID_HOME/platform-tools/adb logcat -d -s TBRESULT:I 2>/dev/null | tail -40 > logcat-tail.txt
+            git add screen.png logcat-tail.txt >/dev/null 2>&1
+            git commit -m "live $(date -u +%H%M%S)" >/dev/null 2>&1
+            git push -f origin live >/dev/null 2>&1
+            sleep 15
+          done' > mirror.log 2>&1 &
       - name: Run TalkBack verification (two passes)
         run: |
           set -x
           curl -sf http://127.0.0.1:8000/version.json || { echo PREVIEW-SERVER-DOWN; exit 1; }
+          adb reverse tcp:8000 tcp:8000
           adb install -r apks/viclub-12.32-wrap.apk 2>&1 | tee -a tbresults.txt
           adb install -r apks/tbtest.apk 2>&1 | tee -a tbresults.txt
           adb shell pm list packages | grep -E "viclub" | tee -a tbresults.txt
