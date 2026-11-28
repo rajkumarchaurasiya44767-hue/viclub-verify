@@ -74,7 +74,7 @@ jobs:
           sleep 10
           for pass in 1 2; do
             echo "=== PASS $pass ===" | tee -a tbresults.txt
-            adb logcat -c
+
             adb shell am instrument -w -r com.viclub.tbtest/androidx.test.runner.AndroidJUnitRunner 2>&1 | tee -a tbresults.txt || true
             adb logcat -d -s TBRESULT:I | tee -a tbresults.txt || true
           done
