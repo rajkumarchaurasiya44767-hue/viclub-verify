@@ -48,7 +48,7 @@ workflows:
           echo "----- emulator.log (startup) -----"
           tail -60 build_artifacts/emulator.log || true
           adb devices
-          for i in $(seq 1 150); do
+          for i in $(seq 1 360); do
             bc=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
             [ "$bc" = "1" ] && break
             sleep 5
