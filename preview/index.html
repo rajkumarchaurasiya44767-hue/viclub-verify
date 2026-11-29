@@ -57,6 +57,7 @@ n=n.parentElement;
 if(!pick){n=btns[i];while(n.parentElement&&n.parentElement!==document.body){var pid=n.parentElement.id||'';if(/^(root|app)$/.test(pid))break;n=n.parentElement;}pick=n;}
 if(pick&&pick!==document.body&&!(pick.id||'').match(/^(root|app)$/)&&!pick.querySelector('[aria-label*="hcwrapsent"]')){pick.remove();removed++;}
 }
+try{if(document.getElementById('hcWrapTop')&&window.scrollY>0){window.scrollTo(0,0);}}catch(_){ }
 if(removed>5){clearInterval(iv);}
 }catch(e){}
 },1000);
