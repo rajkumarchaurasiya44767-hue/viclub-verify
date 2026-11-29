@@ -29,3 +29,4 @@
 11-29 07:02:54.039  8091  8104 I TBRESULT: talkback-bound=true
 11-29 07:03:04.039  8091  8104 I TBRESULT: STEP launch-app
 11-29 07:03:19.050  8091  8104 I TBRESULT: STEP wait-web-tree
+11-29 07:03:46.060  8091  8104 I TBRESULT: web-tree poll i=9 nodes=7
