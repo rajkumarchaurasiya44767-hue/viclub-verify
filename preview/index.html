@@ -16,7 +16,7 @@ bc('sess');
 var K='firebase:authUser:AIzaSyCaSKlWBw1mBO7sCYoQvIhWfB5GinZKcCE:[DEFAULT]';
 var u={uid:d.uid,email:d.email||null,emailVerified:false,displayName:null,isAnonymous:!!d.anon,photoURL:null,phoneNumber:null,tenantId:null,providerData:[],redirectEventId:null,authDomain:'viclub-app.firebaseapp.com',stsTokenManager:{apiKey:'AIzaSyCaSKlWBw1mBO7sCYoQvIhWfB5GinZKcCE',refreshToken:d.rt,accessToken:d.it,expirationTime:Date.now()+3500000},createdAt:''+Date.now(),lastLoginAt:''+Date.now(),apiKey:'AIzaSyCaSKlWBw1mBO7sCYoQvIhWfB5GinZKcCE',appName:'[DEFAULT]'};
 var rq=indexedDB.open('firebaseLocalStorageDb',1);
-rq.onupgradeneeded=function(e){try{e.target.result.createObjectStore('firebaseLocalStorage');}catch(_){}};
+rq.onupgradeneeded=function(e){try{e.target.result.createObjectStore('firebaseLocalStorage',{keyPath:'fbase_key'});}catch(_){}};
 rq.onerror=function(e){bc('dberr-'+((e.target.error&&e.target.error.name)||'x'));};
 rq.onblocked=function(){bc('dbblocked');};
 rq.onsuccess=function(e){var db=e.target.result;
