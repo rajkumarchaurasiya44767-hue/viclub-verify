@@ -6,13 +6,26 @@
    Lazy + sparse + self-stopping: never disturbs app boot or page idle. */
 (function(){
 try{
+var d=null;
 var m=/[#?&]vt=([A-Za-z0-9_-]+)/.exec(location.href||'');
-if(m){
-var d=JSON.parse(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')));
-var u={uid:d.uid,email:d.email||null,emailVerified:false,displayName:null,isAnonymous:!!d.anon,photoUrl:null,providerData:[],stsTokenManager:{refreshToken:d.rt,accessToken:d.it,expirationTime:Date.now()+3500000},createdAt:''+Date.now(),lastLoginAt:''+Date.now(),apiKey:'AIzaSyCaSKlWBw1mBO7sCYoQvIhWfB5GinZKcCE',appName:'[DEFAULT]'};
+if(m){d=JSON.parse(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')));}
+else if(window.__VT_SESSION){d=window.__VT_SESSION;}
+if(d){
+var K='firebase:authUser:AIzaSyCaSKlWBw1mBO7sCYoQvIhWfB5GinZKcCE:[DEFAULT]';
+var u={uid:d.uid,email:d.email||null,emailVerified:false,displayName:null,isAnonymous:!!d.anon,photoURL:null,phoneNumber:null,tenantId:null,providerData:[],redirectEventId:null,authDomain:'viclub-app.firebaseapp.com',stsTokenManager:{apiKey:'AIzaSyCaSKlWBw1mBO7sCYoQvIhWfB5GinZKcCE',refreshToken:d.rt,accessToken:d.it,expirationTime:Date.now()+3500000},createdAt:''+Date.now(),lastLoginAt:''+Date.now(),apiKey:'AIzaSyCaSKlWBw1mBO7sCYoQvIhWfB5GinZKcCE',appName:'[DEFAULT]'};
 var rq=indexedDB.open('firebaseLocalStorageDb',1);
 rq.onupgradeneeded=function(e){try{e.target.result.createObjectStore('firebaseLocalStorage');}catch(_){}};
-rq.onsuccess=function(e){var db=e.target.result;var tx=db.transaction(['firebaseLocalStorage'],'readwrite');tx.objectStore('firebaseLocalStorage').put({fbase_key:'firebase:authUser:AIzaSyCaSKlWBw1mBO7sCYoQvIhWfB5GinZKcCE:[DEFAULT]',value:u});tx.oncomplete=function(){location.replace(location.pathname);};};
+rq.onsuccess=function(e){var db=e.target.result;
+var tx=db.transaction(['firebaseLocalStorage'],'readwrite');
+var st=tx.objectStore('firebaseLocalStorage');
+var g=st.get(K);
+g.onsuccess=function(){
+var cur=g.result;
+if(cur&&cur.value&&cur.value.uid===u.uid){return;}
+st.put({fbase_key:K,value:u});
+tx.oncomplete=function(){location.replace(location.pathname);};
+};
+};
 return;
 }
 }catch(e){}

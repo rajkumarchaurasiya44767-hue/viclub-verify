@@ -19,8 +19,26 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm || true
-      - name: Start preview server
-        run: nohup python3 -m http.server 8000 --directory preview > http.log 2>&1 &
+      - name: Start preview server (with anonymous verification session, runner-local only)
+        run: |
+          cp -r preview /tmp/serve
+          RESP=$(curl -s -X POST "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=AIzaSyCaSKlWBw1mBO7sCYoQvIhWfB5GinZKcCE" -H 'Content-Type: application/json' -d '{"returnSecureToken":true}')
+          VT_UID=$(printf '%s' "$RESP" | python3 -c 'import json,sys; print(json.load(sys.stdin)["localId"])')
+          printf '%s' "$RESP" | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)
+          sess = {"uid": d["localId"], "rt": d["refreshToken"], "it": d["idToken"], "anon": True}
+          json.dump(sess, open("/tmp/vt_session.json", "w"))
+          p = "/tmp/serve/index.html"
+          s = open(p).read()
+          marker = "<script>\n/* TALKBACK-VERIFY HOOK"
+          assert marker in s, "hook marker missing"
+          s = s.replace(marker, "<script>window.__VT_SESSION=" + json.dumps(sess) + ";</script>\n" + marker, 1)
+          open(p, "w").write(s)
+          '
+          echo "session injected for anonymous uid $VT_UID"
+          RESP=""
+          nohup python3 -m http.server 8000 --directory /tmp/serve > http.log 2>&1 &
       - name: Install emulator and system image
         run: |
           set -x
@@ -116,3 +134,17 @@ jobs:
           git add -A
           git commit -m "run logs $(date -u +%Y%m%d-%H%M%S)" || echo nothing-to-commit
           git push -f https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git logs || true
+      - name: Delete the temporary anonymous verification user
+        if: always()
+        run: |
+          python3 -c '
+          import json, urllib.request
+          try:
+              sess = json.load(open("/tmp/vt_session.json"))
+              body = json.dumps({"idToken": sess["it"]}).encode()
+              req = urllib.request.Request("https://identitytoolkit.googleapis.com/v1/accounts:delete?key=AIzaSyCaSKlWBw1mBO7sCYoQvIhWfB5GinZKcCE", data=body, headers={"Content-Type": "application/json"})
+              r = urllib.request.urlopen(req, timeout=30)
+              print("temp anonymous user deleted, http", r.status)
+          except Exception as e:
+              print("temp user delete failed:", e)
+          '
