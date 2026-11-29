@@ -80,6 +80,9 @@ jobs:
           set -x
           curl -sf http://127.0.0.1:8000/version.json || { echo PREVIEW-SERVER-DOWN; exit 1; }
           adb reverse tcp:8000 tcp:8000
+          echo "=== emulator network check ===" | tee -a tbresults.txt
+          adb shell ping -c 2 -W 3 8.8.8.8 2>&1 | tee -a tbresults.txt || echo NET-PING-FAIL | tee -a tbresults.txt
+          adb shell toybox ping -c 2 -W 3 one.one.one.one 2>&1 | tee -a tbresults.txt || echo NET-DNS-FAIL | tee -a tbresults.txt
           adb install -r apks/viclub-12.32-wrap.apk 2>&1 | tee -a tbresults.txt
           adb install -r apks/tbtest.apk 2>&1 | tee -a tbresults.txt
           adb shell pm list packages | grep -E "viclub" | tee -a tbresults.txt

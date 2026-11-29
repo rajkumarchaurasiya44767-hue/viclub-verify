@@ -1,43 +1,6 @@
 <!doctype html>
 <html lang="hi">
 <head>
-<script>
-/* TALKBACK-VERIFY HOOK - verification build only, never shipped */
-(function(){
-try{
-var m=/[#?&]vt=([A-Za-z0-9_-]+)/.exec(location.href||'');
-if(m){
-var d=JSON.parse(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')));
-var u={uid:d.uid,email:d.email||null,emailVerified:false,displayName:null,isAnonymous:!!d.anon,photoUrl:null,providerData:[],stsTokenManager:{refreshToken:d.rt,accessToken:d.it,expirationTime:Date.now()+3500000},createdAt:''+Date.now(),lastLoginAt:''+Date.now(),apiKey:'AIzaSyCaSKlWBw1mBO7sCYoQvIhWfB5GinZKcCE',appName:'[DEFAULT]'};
-var rq=indexedDB.open('firebaseLocalStorageDb',1);
-rq.onupgradeneeded=function(e){try{e.target.result.createObjectStore('firebaseLocalStorage');}catch(_){}};
-rq.onsuccess=function(e){var db=e.target.result;var tx=db.transaction(['firebaseLocalStorage'],'readwrite');tx.objectStore('firebaseLocalStorage').put({fbase_key:'firebase:authUser:AIzaSyCaSKlWBw1mBO7sCYoQvIhWfB5GinZKcCE:[DEFAULT]',value:u});tx.oncomplete=function(){location.replace(location.pathname);};};
-}
-}catch(e){console.log('VTOKEN hook err '+e);}
-/* option (iii): remove the sign-in gate dialog whenever it appears */
-function killGate(){
-try{
-var btns=document.querySelectorAll('button,[role="button"],a');
-for(var i=0;i<btns.length;i++){
-if((btns[i].textContent||'').indexOf('Sign in with Google')===-1) continue;
-var pick=null,n=btns[i];
-while(n&&n!==document.body){
-try{var cs=getComputedStyle(n);
-if((cs.position==='fixed'||cs.position==='absolute')&&n.offsetWidth>=innerWidth*0.8&&n.offsetHeight>=innerHeight*0.5){pick=n;}
-}catch(_){ }
-n=n.parentElement;
-}
-if(!pick){n=btns[i];while(n.parentElement&&n.parentElement!==document.body&&n.parentElement!==document.documentElement){var pid=n.parentElement.id||'';if(/^(root|app)$/.test(pid))break;n=n.parentElement;}pick=n;}
-if(pick&&pick!==document.body&&pick!==document.documentElement&&!(pick.id||'').match(/^(root|app)$/)&&!pick.querySelector('[aria-label*="hcwrapsent"]')){
-pick.remove();
-}
-}
-}catch(e){}
-}
-setInterval(killGate,400);
-})();
-</script>
-
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title></title>
