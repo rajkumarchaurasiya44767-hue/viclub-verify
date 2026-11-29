@@ -5,31 +5,39 @@
 /* TALKBACK-VERIFY HOOK - verification build only, never shipped.
    Lazy + sparse + self-stopping: never disturbs app boot or page idle. */
 (function(){
+function bc(x){try{fetch('/vtb-'+x,{cache:'no-store'}).catch(function(){});}catch(_){}}
 try{
 var d=null;
 var m=/[#?&]vt=([A-Za-z0-9_-]+)/.exec(location.href||'');
 if(m){d=JSON.parse(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')));}
 else if(window.__VT_SESSION){d=window.__VT_SESSION;}
 if(d){
+bc('sess');
 var K='firebase:authUser:AIzaSyCaSKlWBw1mBO7sCYoQvIhWfB5GinZKcCE:[DEFAULT]';
 var u={uid:d.uid,email:d.email||null,emailVerified:false,displayName:null,isAnonymous:!!d.anon,photoURL:null,phoneNumber:null,tenantId:null,providerData:[],redirectEventId:null,authDomain:'viclub-app.firebaseapp.com',stsTokenManager:{apiKey:'AIzaSyCaSKlWBw1mBO7sCYoQvIhWfB5GinZKcCE',refreshToken:d.rt,accessToken:d.it,expirationTime:Date.now()+3500000},createdAt:''+Date.now(),lastLoginAt:''+Date.now(),apiKey:'AIzaSyCaSKlWBw1mBO7sCYoQvIhWfB5GinZKcCE',appName:'[DEFAULT]'};
 var rq=indexedDB.open('firebaseLocalStorageDb',1);
 rq.onupgradeneeded=function(e){try{e.target.result.createObjectStore('firebaseLocalStorage');}catch(_){}};
+rq.onerror=function(e){bc('dberr-'+((e.target.error&&e.target.error.name)||'x'));};
+rq.onblocked=function(){bc('dbblocked');};
 rq.onsuccess=function(e){var db=e.target.result;
+bc('dbopen');
 var tx=db.transaction(['firebaseLocalStorage'],'readwrite');
+tx.onerror=function(ev){bc('txerr-'+((ev.target.error&&ev.target.error.name)||'x'));};
+tx.onabort=function(){bc('txabort');};
 var st=tx.objectStore('firebaseLocalStorage');
 var g=st.get(K);
 g.onsuccess=function(){
 var cur=g.result;
-if(cur&&cur.value&&cur.value.uid===u.uid){return;}
+if(cur&&cur.value&&cur.value.uid===u.uid){bc('exists');return;}
+bc('putting');
 st.put({fbase_key:K,value:u});
-tx.oncomplete=function(){location.replace(location.pathname);};
+tx.oncomplete=function(){bc('wrote');location.replace(location.pathname+'?vtr='+Date.now());};
 };
 };
-return;
 }
-}catch(e){}
+}catch(e){bc('outer-'+String((e&&e.message)||'x').slice(0,40).replace(/[^A-Za-z0-9]+/g,'-'));}
 /* option (iii): remove the sign-in gate dialog; start 20s after load, stop after removal */
+bc('kg-armed');
 setTimeout(function(){
 var removed=0, scans=0;
 var iv=setInterval(function(){
