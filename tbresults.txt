@@ -1,0 +1,129 @@
+=== emulator network check ===
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+
+--- 8.8.8.8 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1030ms
+
+Ping one.one.one.one (1.0.0.1): 56(84) bytes.
+
+--- 1.0.0.1 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+package:com.viclub.app
+package:com.viclub.tbtest
+=== PASS 1 ===
+INSTRUMENTATION_STATUS: class=com.viclub.tbtest.TBVerify
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.viclub.tbtest.TBVerify:
+INSTRUMENTATION_STATUS: test=verifyMenuTraversal
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.viclub.tbtest.TBVerify
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=verifyMenuTraversal
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 331.759
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+--------- beginning of main
+11-29 06:57:15.732  4281  4302 I TBRESULT: STEP enable-talkback
+11-29 06:57:15.826  4281  4302 I TBRESULT: 
+11-29 06:57:15.879  4281  4302 I TBRESULT: 
+11-29 06:57:15.906  4281  4302 I TBRESULT: 
+11-29 06:57:15.929  4281  4302 I TBRESULT: com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
+11-29 06:57:21.931  4281  4302 I TBRESULT: STEP wait-talkback-bound
+11-29 06:57:22.014  4281  4302 I TBRESULT: talkback-bound=true
+11-29 06:57:32.032  4281  4302 I TBRESULT: STEP launch-app
+11-29 06:57:47.198  4281  4302 I TBRESULT: STEP wait-web-tree
+11-29 06:58:14.283  4281  4302 I TBRESULT: web-tree poll i=9 nodes=7
+11-29 06:58:44.305  4281  4302 I TBRESULT: web-tree poll i=19 nodes=7
+11-29 06:59:14.334  4281  4302 I TBRESULT: web-tree poll i=29 nodes=7
+11-29 06:59:44.356  4281  4302 I TBRESULT: web-tree poll i=39 nodes=7
+11-29 07:00:14.368  4281  4302 I TBRESULT: web-tree poll i=49 nodes=7
+11-29 07:00:44.380  4281  4302 I TBRESULT: web-tree poll i=59 nodes=7
+11-29 07:01:14.423  4281  4302 I TBRESULT: web-tree poll i=69 nodes=7
+11-29 07:01:44.437  4281  4302 I TBRESULT: web-tree poll i=79 nodes=7
+11-29 07:02:14.449  4281  4302 I TBRESULT: web-tree poll i=89 nodes=7
+11-29 07:02:44.461  4281  4302 I TBRESULT: web-tree poll i=99 nodes=7
+11-29 07:02:47.462  4281  4302 I TBRESULT: web-tree-nodes=7
+11-29 07:02:47.462  4281  4302 E TBRESULT: FAIL web a11y tree never appeared nodes=7
+=== PASS 2 ===
+INSTRUMENTATION_STATUS: class=com.viclub.tbtest.TBVerify
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.viclub.tbtest.TBVerify:
+INSTRUMENTATION_STATUS: test=verifyMenuTraversal
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.viclub.tbtest.TBVerify
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=verifyMenuTraversal
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 331.221
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+--------- beginning of main
+11-29 06:57:15.732  4281  4302 I TBRESULT: STEP enable-talkback
+11-29 06:57:15.826  4281  4302 I TBRESULT: 
+11-29 06:57:15.879  4281  4302 I TBRESULT: 
+11-29 06:57:15.906  4281  4302 I TBRESULT: 
+11-29 06:57:15.929  4281  4302 I TBRESULT: com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
+11-29 06:57:21.931  4281  4302 I TBRESULT: STEP wait-talkback-bound
+11-29 06:57:22.014  4281  4302 I TBRESULT: talkback-bound=true
+11-29 06:57:32.032  4281  4302 I TBRESULT: STEP launch-app
+11-29 06:57:47.198  4281  4302 I TBRESULT: STEP wait-web-tree
+11-29 06:58:14.283  4281  4302 I TBRESULT: web-tree poll i=9 nodes=7
+11-29 06:58:44.305  4281  4302 I TBRESULT: web-tree poll i=19 nodes=7
+11-29 06:59:14.334  4281  4302 I TBRESULT: web-tree poll i=29 nodes=7
+11-29 06:59:44.356  4281  4302 I TBRESULT: web-tree poll i=39 nodes=7
+11-29 07:00:14.368  4281  4302 I TBRESULT: web-tree poll i=49 nodes=7
+11-29 07:00:44.380  4281  4302 I TBRESULT: web-tree poll i=59 nodes=7
+11-29 07:01:14.423  4281  4302 I TBRESULT: web-tree poll i=69 nodes=7
+11-29 07:01:44.437  4281  4302 I TBRESULT: web-tree poll i=79 nodes=7
+11-29 07:02:14.449  4281  4302 I TBRESULT: web-tree poll i=89 nodes=7
+11-29 07:02:44.461  4281  4302 I TBRESULT: web-tree poll i=99 nodes=7
+11-29 07:02:47.462  4281  4302 I TBRESULT: web-tree-nodes=7
+11-29 07:02:47.462  4281  4302 E TBRESULT: FAIL web a11y tree never appeared nodes=7
+11-29 07:02:47.956  8091  8104 I TBRESULT: STEP enable-talkback
+11-29 07:02:47.987  8091  8104 I TBRESULT: 
+11-29 07:02:48.005  8091  8104 I TBRESULT: 
+11-29 07:02:48.019  8091  8104 I TBRESULT: 
+11-29 07:02:48.029  8091  8104 I TBRESULT: com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
+11-29 07:02:54.029  8091  8104 I TBRESULT: STEP wait-talkback-bound
+11-29 07:02:54.039  8091  8104 I TBRESULT: talkback-bound=true
+11-29 07:03:04.039  8091  8104 I TBRESULT: STEP launch-app
+11-29 07:03:19.050  8091  8104 I TBRESULT: STEP wait-web-tree
+11-29 07:03:46.060  8091  8104 I TBRESULT: web-tree poll i=9 nodes=7
+11-29 07:04:16.073  8091  8104 I TBRESULT: web-tree poll i=19 nodes=7
+11-29 07:04:46.087  8091  8104 I TBRESULT: web-tree poll i=29 nodes=7
+11-29 07:05:16.099  8091  8104 I TBRESULT: web-tree poll i=39 nodes=7
+11-29 07:05:46.110  8091  8104 I TBRESULT: web-tree poll i=49 nodes=7
+11-29 07:06:16.121  8091  8104 I TBRESULT: web-tree poll i=59 nodes=7
+11-29 07:06:46.134  8091  8104 I TBRESULT: web-tree poll i=69 nodes=7
+11-29 07:07:16.145  8091  8104 I TBRESULT: web-tree poll i=79 nodes=7
+11-29 07:07:46.158  8091  8104 I TBRESULT: web-tree poll i=89 nodes=7
+11-29 07:08:16.170  8091  8104 I TBRESULT: web-tree poll i=99 nodes=7
+11-29 07:08:19.170  8091  8104 I TBRESULT: web-tree-nodes=7
+11-29 07:08:19.170  8091  8104 E TBRESULT: FAIL web a11y tree never appeared nodes=7
