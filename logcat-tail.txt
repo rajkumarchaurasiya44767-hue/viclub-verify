@@ -1,0 +1,6 @@
+--------- beginning of main
+11-29 06:57:15.732  4281  4302 I TBRESULT: STEP enable-talkback
+11-29 06:57:15.826  4281  4302 I TBRESULT: 
+11-29 06:57:15.879  4281  4302 I TBRESULT: 
+11-29 06:57:15.906  4281  4302 I TBRESULT: 
+11-29 06:57:15.929  4281  4302 I TBRESULT: com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
